@@ -52,10 +52,13 @@ pub fn build(b: *std.Build) void {
         "-fno-sanitize=undefined",
     };
 
-    const lib = b.addStaticLibrary(.{
+    const lib = b.addLibrary(.{
         .name = "bsdnt",
-        .target = target,
-        .optimize = optimize,
+        .linkage = .static,
+        .root_module = b.createModule(.{
+            .target = target,
+            .optimize = optimize,
+        }),
     });
 
     lib.addConfigHeader(config_header);
