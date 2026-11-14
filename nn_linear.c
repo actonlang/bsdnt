@@ -38,7 +38,7 @@
 
 void nn_random(nn_t a, rand_t state, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
       a[i] = (word_t) state.word(state.ctx);
@@ -48,7 +48,7 @@ void nn_test_random1(nn_t a, rand_t state, len_t m)
 {
 	int bits_set = (int) randint(m + 1, state);
 	const bits_t bits = m*WORD_BITS;
-    long i;
+    len_t i;
 
 	nn_zero(a, m);
 
@@ -100,7 +100,7 @@ void nn_test_random(nn_t a, rand_t state, len_t m)
 
 void nn_printx(nn_src_t a, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m - 1; i++)
       bsdnt_printf("%wx ", a[i]);
@@ -205,7 +205,7 @@ int nn_bit_test(nn_src_t a, bits_t b)
 word_t nn_add_mc(nn_t a, nn_src_t b, nn_src_t c, len_t m, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    ASSERT(ci <= 1);
    
@@ -226,7 +226,7 @@ word_t nn_add_mc(nn_t a, nn_src_t b, nn_src_t c, len_t m, word_t ci)
 word_t nn_sub_mc(nn_t a, nn_src_t b, nn_src_t c, len_t m, word_t bi)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    ASSERT(bi <= 1);
    
@@ -247,7 +247,7 @@ word_t nn_sub_mc(nn_t a, nn_src_t b, nn_src_t c, len_t m, word_t bi)
 word_t nn_shl_c(nn_t a, nn_src_t b, len_t m, bits_t bits, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    ASSERT(bits < WORD_BITS);
    ASSERT(ci < ((word_t) 1 << bits)); 
@@ -269,7 +269,7 @@ word_t nn_shl_c(nn_t a, nn_src_t b, len_t m, bits_t bits, word_t ci)
 word_t nn_shr_c(nn_t a, nn_src_t b, len_t m, bits_t bits, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
    
    ASSERT(bits < WORD_BITS);
    ASSERT((ci << bits) == (word_t) 0); 
@@ -293,7 +293,7 @@ word_t nn_shr_c(nn_t a, nn_src_t b, len_t m, bits_t bits, word_t ci)
 word_t nn_add1(nn_t a, nn_src_t b, len_t m, word_t c)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    for (i = 0; i < m && c != 0; i++)
    {
@@ -316,7 +316,7 @@ word_t nn_add1(nn_t a, nn_src_t b, len_t m, word_t c)
 word_t nn_sub1(nn_t a, nn_src_t b, len_t m, word_t c)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    for (i = 0; i < m && c != 0; i++)
    {
@@ -339,7 +339,7 @@ word_t nn_sub1(nn_t a, nn_src_t b, len_t m, word_t c)
 word_t nn_neg_c(nn_t a, nn_src_t b, len_t m, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
    
    ASSERT (ci <= 1);
    
@@ -365,7 +365,7 @@ word_t nn_neg_c(nn_t a, nn_src_t b, len_t m, word_t ci)
 word_t nn_mul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
    {
@@ -384,7 +384,7 @@ word_t nn_mul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 word_t nn_addmul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
    {
@@ -403,7 +403,7 @@ word_t nn_addmul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 word_t nn_submul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
    {
@@ -422,7 +422,7 @@ word_t nn_submul1_c(nn_t a, nn_src_t b, len_t m, word_t c, word_t ci)
 word_t nn_divrem1_simple_c(nn_t q, nn_src_t a, len_t m, word_t d, word_t ci)
 {
    dword_t t;
-   long i;
+   len_t i;
 
    ASSERT(d != 0);
    ASSERT(ci < d);
@@ -444,7 +444,7 @@ word_t nn_divrem1_simple_c(nn_t q, nn_src_t a, len_t m, word_t d, word_t ci)
 word_t nn_divrem1_preinv_c(nn_t q, nn_src_t a, len_t m, 
                             word_t d, preinv1_t dinv, word_t ci)
 {
-   long i;
+   len_t i;
    
    ASSERT(ci < d);
 
@@ -461,7 +461,7 @@ word_t nn_divrem1_preinv_c(nn_t q, nn_src_t a, len_t m,
 word_t nn_divrem_hensel1_preinv_c(nn_t q, nn_src_t a, len_t m, 
                         word_t d, hensel_preinv1_t inv, word_t ci)
 {
-   long i;
+   len_t i;
    dword_t t, r;
    
    ASSERT(d & (word_t) 1);

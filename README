@@ -35,6 +35,11 @@ $ cd bsdnt
 $ ./configure
 $ make check
 
+The Zig build uses Zig 0.17. Run `zig build` to build the library,
+`zig build test` to run the tests, or `zig build test-build` to install
+the test executables. Cross-build them with a target such as
+`zig build test-build -Dtarget=x86_64-windows-gnu` and run them on that target.
+
 Documentation
 =============
 

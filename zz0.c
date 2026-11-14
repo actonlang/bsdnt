@@ -91,9 +91,9 @@ len_t zz0_sub(nn_t r, nn_src_t a, len_t m, nn_src_t b, len_t n)
 
 len_t zz0_mul(nn_t r, nn_src_t a, len_t m, nn_src_t b, len_t n)
 {
-   long asize = BSDNT_ABS(m);
-   long bsize = BSDNT_ABS(n);
-   long rsize = asize + bsize;
+   len_t asize = BSDNT_ABS(m);
+   len_t bsize = BSDNT_ABS(n);
+   len_t rsize = asize + bsize;
    
    if (asize == 0 || bsize == 0)
       return 0;

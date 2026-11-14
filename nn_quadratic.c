@@ -240,7 +240,7 @@ void nn_mulmid_classical(nn_t ov, nn_t p,
 void nn_divrem_classical_preinv_c(nn_t q, nn_t a, len_t m, nn_src_t d, 
                                   len_t n, preinv2_t dinv, word_t ci)
 {
-   long j;
+   len_t j;
    word_t d1 = d[n - 1];
 
    ASSERT(q != a);
@@ -250,7 +250,7 @@ void nn_divrem_classical_preinv_c(nn_t q, nn_t a, len_t m, nn_src_t d,
    ASSERT(n > 1);
    ASSERT((ci < d1) 
       || ((ci == d1) && (nn_cmp_m(a + m - n + 1, d, n - 1) < 0)));
-   ASSERT((long) d1 < 0);
+   ASSERT((sword_t) d1 < 0);
 
    a += m;
 
@@ -319,7 +319,7 @@ word_t nn_divapprox_classical_preinv_c(nn_t q, nn_t a, len_t m, nn_src_t d,
    ASSERT(n > 1);
    ASSERT((ci < d1) 
       || ((ci == d1) && (nn_cmp_m(a + m - n + 1, d, n - 1) < 0)));
-   ASSERT((long) d1 < 0);
+   ASSERT((sword_t) d1 < 0);
 
    a += m;
 
@@ -386,7 +386,7 @@ word_t nn_divapprox_classical_preinv_c(nn_t q, nn_t a, len_t m, nn_src_t d,
 void nn_div_hensel_preinv(nn_t ov, nn_t q, nn_t a, len_t m, 
                             nn_src_t d, len_t n, hensel_preinv1_t inv)
 {
-   long i;
+   len_t i;
    dword_t t;
    word_t ci, ct = 0;
    
@@ -456,7 +456,8 @@ void nn_div_hensel_preinv(nn_t ov, nn_t q, nn_t a, len_t m,
 len_t nn_xgcd_lehmer(nn_t g, nn_t v, nn_t a, len_t m, nn_t b, len_t n)
 {
    nn_t q, r, c1, c2, a2;
-   long aa2, aa1, bb2, bb1, rr1 = 0, rr2 = 0, qq, t1, t2, t3, i;
+   sword_t aa2, aa1, bb2, bb1, rr1 = 0, rr2 = 0, qq, t1, t2, t3;
+   len_t i;
    len_t s1, s2, s1u, s2u, s, m_orig = m;
    word_t ci, aci, rci;
    TMP_INIT;
@@ -737,9 +738,9 @@ char * nn_get_str(nn_src_t a, len_t m)
 {
    /* 9.63... is log_10(2^32) */
    size_t i = 0, j;
-   size_t digits = (long) ceil(m * 9.632959861247398 * (WORD_BITS/32)) + (m == 0);
+   size_t digits = (size_t) ceil(m * 9.632959861247398 * (WORD_BITS/32)) + (m == 0);
    char * str = (char *) bsdnt_malloc(digits + 1);
-   word_t ci, d = 10UL << (WORD_BITS - 4);
+   word_t ci, d = WORD(10) << (WORD_BITS - 4);
    nn_t q1, q2, t;
    TMP_INIT;
 

@@ -15,3 +15,6 @@ nn_linear_arch.h
 nn_quadratic_arch.h
 nn_subquadratic_arch.h
 types_arch.h
+
+/.zig-cache/
+/zig-out/

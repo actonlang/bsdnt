@@ -32,9 +32,9 @@
 
 #define MUL_KARA_CUTOFF 400L
 
-#define MUL_TOOM32_CUTOFF LONG_MAX /* no fft yet */
+#define MUL_TOOM32_CUTOFF LEN_MAX /* no fft yet */
 
-#define MUL_TOOM33_CUTOFF LONG_MAX /* no fft yet */
+#define MUL_TOOM33_CUTOFF LEN_MAX /* no fft yet */
 
 #define MULMID_CLASSICAL_CUTOFF 80L
 

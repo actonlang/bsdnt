@@ -54,7 +54,7 @@ typedef struct
 
 rand_ctx skiss_init(void)
 {   
-   long i;
+   len_t i;
 	rand_ctx c = bsdnt_malloc(sizeof(skiss_ctx));
 
    CTX(c)->carry = WORD(362);
@@ -75,7 +75,7 @@ void skiss_clear(rand_ctx c)
 
 word_t refill(rand_ctx c)
 {   
-   long i;
+   len_t i;
    word_t z, h;
 
    for (i = 0; i < 41265; ++i)

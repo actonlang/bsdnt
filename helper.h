@@ -30,6 +30,7 @@
 #define HELPER_H
 
 #include <stdint.h>
+#include <inttypes.h>
 #include <stdlib.h>
 #include <stdio.h>
 #include <limits.h>
@@ -66,29 +67,42 @@ int bsdnt_replace_allocator(bsdnt_malloc_func malloc_func,
 
 #ifndef HAVE_ARCH_types
 
-typedef unsigned long word_t;
-typedef long sword_t;
-typedef long len_t;
-typedef long bits_t;
+/* A limb follows the target width, not the width of long (LLP64). */
+#if UINTPTR_MAX == UINT64_MAX
 
-#define LEN_MAX LONG_MAX
-#define BITS_MAX LONG_MAX
-
-#define WORD_FMT "%l"
-#define LEN_FMT "%ld"
-#define BITS_FMT "%ld"
-
-#if ULONG_MAX == 4294967295U /* 32 bit unsigned long */
-
-typedef unsigned int dword_t __attribute__((mode(DI)));
-#define WORD_BITS 32
-#define WORD(x) (x##UL)
-
-#else /* 64 bit unsigned long */
-
+typedef uint64_t word_t;
+typedef int64_t sword_t;
+typedef int64_t len_t;
+typedef int64_t bits_t;
 typedef unsigned int dword_t __attribute__((mode(TI)));
+
+#define LEN_MAX INT64_MAX
+#define BITS_MAX INT64_MAX
 #define WORD_BITS 64
-#define WORD(x) (x##UL)
+#define WORD(x) UINT64_C(x)
+#if UINT64_MAX == ULONG_MAX
+#define WORD_FMT "%l"
+#else
+#define WORD_FMT "%ll"
+#endif
+#define LEN_FMT "%" PRId64
+#define BITS_FMT "%" PRId64
+
+#else /* 32-bit target */
+
+typedef uint32_t word_t;
+typedef int32_t sword_t;
+typedef int32_t len_t;
+typedef int32_t bits_t;
+typedef uint64_t dword_t;
+
+#define LEN_MAX INT32_MAX
+#define BITS_MAX INT32_MAX
+#define WORD_BITS 32
+#define WORD(x) UINT32_C(x)
+#define WORD_FMT "%"
+#define LEN_FMT "%" PRId32
+#define BITS_FMT "%" PRId32
 
 #endif
 
@@ -182,9 +196,15 @@ void talker(const char * str);
 
 #ifndef HAVE_ARCH_INTRINSICS
 
-#define high_zero_bits __builtin_clzl
-#define low_zero_bits __builtin_ctzl
-#define popcount_bits __builtin_popcountl
+#if WORD_BITS == 64
+#define high_zero_bits __builtin_clzll
+#define low_zero_bits __builtin_ctzll
+#define popcount_bits __builtin_popcountll
+#else
+#define high_zero_bits __builtin_clz
+#define low_zero_bits __builtin_ctz
+#define popcount_bits __builtin_popcount
+#endif
 
 #endif
 

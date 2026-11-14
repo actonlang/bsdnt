@@ -247,7 +247,7 @@ void zz_subi(zz_ptr r, zz_srcptr a, sword_t c)
       zz_addi(r, a, -c);
    else
    {
-      long usize = BSDNT_ABS(a->size);
+      len_t usize = BSDNT_ABS(a->size);
 
       zz_fit(r, usize + 1);
    
@@ -283,9 +283,9 @@ void zz_subi(zz_ptr r, zz_srcptr a, sword_t c)
 
 void zz_add(zz_ptr r, zz_srcptr a, zz_srcptr b)
 {
-   long asize = BSDNT_ABS(a->size);
-   long bsize = BSDNT_ABS(b->size);
-   long rsize;
+   len_t asize = BSDNT_ABS(a->size);
+   len_t bsize = BSDNT_ABS(b->size);
+   len_t rsize;
 
    ZZ_ORDER(a, asize, b, bsize);
    

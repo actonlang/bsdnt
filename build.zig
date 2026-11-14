@@ -6,6 +6,7 @@ const tgt = @import("builtin").target;
 pub fn build(b: *std.Build) void {
     const optimize = b.standardOptimizeOption(.{});
     const target = b.standardTargetOptions(.{});
+    const enable_lto = optimize != .debug and target.result.os.tag != .macos;
     const t = target.result;
     const want_assert = b.option(bool, "want_assert", "Enable asserts") orelse false;
     const want_redzones = b.option(bool, "want_redzones", "Enable redzones") orelse true;
@@ -25,28 +26,28 @@ pub fn build(b: *std.Build) void {
         },
     );
 
-//    print("want_assert: {}\n", .{want_assert});
-//    print("target: {}\n", .{target});
-//    const t = target.toTarget();
-//    var flag_felf = "-felf64";
-//    if (t.cpu.arch == .x86_64) {
-//        print("x86_64\n", .{});
-//        flag_felf = "-felf64";
-//    } else if (t.cpu.arch == .x86) {
-//        flag_felf = "-felf32";
-//    } else if (t.cpu.arch == .aarch64) {
-//        print("aarch64\n", .{});
-//        flag_felf = "       ";
-//    } else {
-//        print("unknown\n", .{});
-//        flag_felf = "       ";
-//    }
-//    print("flag_felf: {s}\n", .{flag_felf});
+    //    print("want_assert: {}\n", .{want_assert});
+    //    print("target: {}\n", .{target});
+    //    const t = target.toTarget();
+    //    var flag_felf = "-felf64";
+    //    if (t.cpu.arch == .x86_64) {
+    //        print("x86_64\n", .{});
+    //        flag_felf = "-felf64";
+    //    } else if (t.cpu.arch == .x86) {
+    //        flag_felf = "-felf32";
+    //    } else if (t.cpu.arch == .aarch64) {
+    //        print("aarch64\n", .{});
+    //        flag_felf = "       ";
+    //    } else {
+    //        print("unknown\n", .{});
+    //        flag_felf = "       ";
+    //    }
+    //    print("flag_felf: {s}\n", .{flag_felf});
 
-//    const want_assert_str = switch (want_assert) {
-//        true => "1",
-//        false => "0",
-//    };
+    //    const want_assert_str = switch (want_assert) {
+    //        true => "1",
+    //        false => "0",
+    //    };
 
     const common_cflags: []const []const u8 = &.{
         "-fno-sanitize=undefined",
@@ -60,8 +61,9 @@ pub fn build(b: *std.Build) void {
             .optimize = optimize,
         }),
     });
+    if (enable_lto) lib.lto = .thin;
 
-    lib.addConfigHeader(config_header);
+    lib.root_module.addConfigHeader(config_header);
 
     const lib_sources = [_][]const u8{
         "helper.c",
@@ -75,14 +77,11 @@ pub fn build(b: *std.Build) void {
         "zz.c",
     };
 
-    lib.addCSourceFiles(.{
-        .files = &lib_sources,
-        .flags = common_cflags
-    });
-    lib.addIncludePath(b.path("."));
-    lib.linkLibC();
+    lib.root_module.addCSourceFiles(.{ .files = &lib_sources, .flags = common_cflags });
+    lib.root_module.addIncludePath(b.path("."));
+    lib.root_module.link_libc = true;
 
-    lib.installHeader(config_header.getOutput(), "bsdnt/config.h");
+    lib.installHeader(config_header.getOutputFile(), "bsdnt/config.h");
     lib.installHeader(b.path("helper_arch.h"), "bsdnt/helper_arch.h");
     lib.installHeader(b.path("helper.h"), "bsdnt/helper.h");
     lib.installHeader(b.path("nn_arch.h"), "bsdnt/nn_arch.h");
@@ -99,4 +98,35 @@ pub fn build(b: *std.Build) void {
     lib.installHeader(b.path("zz.h"), "bsdnt/zz.h");
 
     b.installArtifact(lib);
+
+    const test_step = b.step("test", "Run the BSDNT tests");
+    const test_build_step = b.step("test-build", "Build and install the BSDNT tests");
+    const tests = [_][]const u8{
+        "t-nn",   "t-nn_linear", "t-nn_quadratic", "t-nn_subquadratic",
+        "t-rand", "t-zz",        "t-zz0",          "t-width",
+    };
+    for (tests) |name| {
+        const exe = b.addExecutable(.{
+            .name = name,
+            .root_module = b.createModule(.{
+                .target = target,
+                .optimize = optimize,
+                .link_libc = true,
+            }),
+        });
+        exe.root_module.addConfigHeader(config_header);
+        exe.root_module.addIncludePath(b.path("."));
+        exe.root_module.addCSourceFiles(.{
+            .files = &.{
+                b.fmt("test/{s}.c", .{name}), "rand/rand.c",
+                "rand/kiss.c",                "rand/mt.c",
+                "rand/skiss.c",
+            },
+            .flags = common_cflags,
+        });
+        exe.root_module.linkLibrary(lib);
+        if (t.os.tag != .windows) exe.root_module.linkSystemLibrary("m", .{});
+        test_step.dependOn(&b.addRunArtifact(exe).step);
+        test_build_step.dependOn(&b.addInstallArtifact(exe, .{}).step);
+    }
 }

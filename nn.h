@@ -184,7 +184,7 @@ void nn_print(nn_src_t a, len_t m);
 static inline
 void nn_copy(nn_t a, nn_src_t b, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
       a[i] = b[i];
@@ -199,7 +199,7 @@ void nn_copy(nn_t a, nn_src_t b, len_t m)
 static inline
 void nn_copyd(nn_t a, nn_src_t b, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = m - 1; i >= 0; i--)
       a[i] = b[i];
@@ -211,7 +211,7 @@ void nn_copyd(nn_t a, nn_src_t b, len_t m)
 static inline
 void nn_zero(nn_t a, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
       a[i] = 0;
@@ -508,7 +508,7 @@ word_t nn_mod1_preinv_c(nn_src_t a, len_t m, word_t d,
 static inline
 int nn_equal_m(nn_src_t a, nn_src_t b, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
       if (a[i] != b[i]) return 0;
@@ -564,7 +564,7 @@ int nn_cmp(nn_src_t a, len_t am, nn_src_t b, len_t bm)
 static inline
 void nn_not(nn_t a, nn_src_t b, len_t m)
 {
-   long i;
+   len_t i;
 
    for (i = 0; i < m; i++)
       a[i] = ~b[i];

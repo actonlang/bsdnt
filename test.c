@@ -52,7 +52,7 @@ nn_t alloc_redzoned_nn(len_t n)
    nn_t a = (nn_t) nn_init(n + 2*REDZONE_WORDS);
    char * redzone1 = (char *) a;
    char * redzone2 = (char *) (a + REDZONE_WORDS + n);
-   long i, bytes = REDZONE_WORDS*sizeof(word_t);
+   len_t i, bytes = REDZONE_WORDS*sizeof(word_t);
 
    for (i = 0; i < bytes; i++)
    {
@@ -67,20 +67,20 @@ void free_redzoned_nn(nn_t a, len_t n)
 {
    char * redzone1 = (char *) (a - REDZONE_WORDS);
    char * redzone2 = (char *) (a + n);
-   long i, bytes = REDZONE_WORDS*sizeof(word_t);
+   len_t i, bytes = REDZONE_WORDS*sizeof(word_t);
 
    for (i = 0; i < bytes; i++)
    {
       if (redzone1[i] != REDZONE_BYTE)
       {
          fprintf(stderr, "Underrun detected in nn_t at %p of "
-         "length %ld at byte %ld\n", (void *) a, n, i);
+         "length " LEN_FMT " at byte " LEN_FMT "\n", (void *) a, n, i);
          abort();
       }
       if (redzone2[i] != REDZONE_BYTE)
       {
          fprintf(stderr, "Overrun detected in nn_t at %p of "
-         "length %ld at byte %ld\n", (void *) a, n, i);
+         "length " LEN_FMT " at byte " LEN_FMT "\n", (void *) a, n, i);
          abort();
       }
    }
